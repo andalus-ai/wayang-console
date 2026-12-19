@@ -72,6 +72,13 @@ class OperatorFleetResourceIntegrationTest {
         assertFalse(detail.contains(runtime.registrationToken()));
         assertFalse(detail.contains(rotated));
 
+        String fleetPage = given()
+                .when().get("/api/v1/console/runtimes")
+                .then().statusCode(200)
+                .extract().asString();
+        assertFalse(fleetPage.contains(runtime.registrationToken()));
+        assertFalse(fleetPage.contains(rotated));
+
         given()
                 .when().post("/api/v1/console/runtimes/" + runtime.runtimeId() + "/revoke")
                 .then().statusCode(204);
