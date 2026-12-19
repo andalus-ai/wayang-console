@@ -43,8 +43,7 @@ class OperatorFleetResourceIntegrationTest {
                 .when().post("/api/v1/console/runtimes/" + runtime.runtimeId() + "/revoke")
                 .then().statusCode(403);
 
-        assertEquals(runtime.registrationToken(), registry.authenticate(runtime.registrationToken()).tokenId() == null
-                ? null : runtime.registrationToken());
+        assertEquals(runtime.runtimeId(), registry.authenticate(runtime.registrationToken()).id());
     }
 
     @Test
