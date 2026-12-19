@@ -54,7 +54,8 @@ All routes below require a verified JWT and a scoped role.
 | DELETE | `/api/v1/console/enrollment-tokens/{tokenId}` | runtime admin | Revoke an unconsumed token |
 | GET | `/api/v1/console/runtimes` | runtime read | List scoped runtimes; supports status, page, size |
 | GET | `/api/v1/console/runtimes/{runtimeId}` | runtime read | Runtime details and inventory |
-| POST | `/api/v1/console/runtimes/{runtimeId}/revoke` | runtime admin | Revoke a runtime credential |
+| POST | `/api/v1/console/runtimes/{runtimeId}/revoke` | runtime admin | Revoke a runtime credential and stop future runtime authentication |
+| POST | `/api/v1/console/runtimes/{runtimeId}/rotate-credential` | runtime admin | Replace a runtime bearer credential; plaintext is returned once |
 | GET | `/api/v1/console/audit` | runtime read | Scoped audit history; supports page and size |
 
 The issuance response includes the enrollment token ID (used for revocation) and plaintext token. Plaintext is returned only in that issuance response. Deliver it through a secure provisioning channel; the database stores only its digest.
@@ -105,3 +106,23 @@ Administrators can verify a chain using:
 `GET /api/v1/console/audit/verify?environmentId={environmentId}`
 
 The verifier reports the number of verified records, validity, the first invalid sequence when detected, and stored/computed heads. The hash chain is tamper-evident, not tamper-proof: a database administrator able to rewrite both records and chain head could reconstruct it. Production deployments should periodically export signed checkpoints to an independent immutable store. Audit payloads must not contain secrets, bearer tokens, or raw credentials.
+
+
+## HTTP authorization and credential lifecycle tests
+
+The backend HTTP integration suite uses Quarkus `@TestSecurity` identities and a test-only
+`ConsoleOperatorIdentityProvider` alternative with a fixed organization/environment scope.
+This adapter is compiled only from test sources; production continues to use the verified
+OIDC/JWKS implementation and the production JWT claim contract above.
+
+The operator resource integration tests exercise the actual HTTP boundary:
+
+- anonymous requests to credential administration are rejected;
+- a runtime-read-only identity cannot rotate or revoke;
+- a runtime administrator can rotate, and the old bearer immediately fails while the
+  returned bearer can heartbeat;
+- runtime detail/list representations do not disclose bearer credentials;
+- revoking the runtime makes the replacement bearer fail on the next heartbeat.
+
+Service-level tests continue to cover tenant/environment isolation and token lifecycle
+invariants. These HTTP tests complement, rather than replace, those persistence tests.
