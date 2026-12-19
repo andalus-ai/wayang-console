@@ -26,6 +26,7 @@ class OperatorFleetResourceIntegrationTest {
     @Test
     void operatorEndpointsRequireAuthentication() {
         given()
+                .contentType(ContentType.JSON)
                 .when().post("/api/v1/console/runtimes/" + UUID.randomUUID() + "/rotate-credential")
                 .then().statusCode(401);
     }
@@ -36,10 +37,12 @@ class OperatorFleetResourceIntegrationTest {
         var runtime = enrolledRuntime("reader-runtime");
 
         given()
+                .contentType(ContentType.JSON)
                 .when().post("/api/v1/console/runtimes/" + runtime.runtimeId() + "/rotate-credential")
                 .then().statusCode(403);
 
         given()
+                .contentType(ContentType.JSON)
                 .when().post("/api/v1/console/runtimes/" + runtime.runtimeId() + "/revoke")
                 .then().statusCode(403);
 
@@ -52,6 +55,7 @@ class OperatorFleetResourceIntegrationTest {
         var runtime = enrolledRuntime("admin-runtime");
 
         var rotated = given()
+                .contentType(ContentType.JSON)
                 .when().post("/api/v1/console/runtimes/" + runtime.runtimeId() + "/rotate-credential")
                 .then().statusCode(200)
                 .body("runtimeId", equalTo(runtime.runtimeId().toString()))
@@ -80,6 +84,7 @@ class OperatorFleetResourceIntegrationTest {
         assertFalse(fleetPage.contains(rotated));
 
         given()
+                .contentType(ContentType.JSON)
                 .when().post("/api/v1/console/runtimes/" + runtime.runtimeId() + "/revoke")
                 .then().statusCode(204);
 
