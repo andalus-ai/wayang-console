@@ -42,3 +42,8 @@ This is a migration path, not a recommended long-term multi-tenant trust configu
 - `wayang.console.artifacts.require-registered` — enabled in production; deployment creation requires an uploaded artifact and matching manifest.
 
 The `ArtifactStorage` port allows S3-compatible adapters without changing application contracts. S3-compatible storage, publisher identity verification/attestation, approval policy, and deployment-time trust revalidation remain follow-up work.
+
+
+## Plugin package validation boundary
+
+The current upload path is format-agnostic: it does not parse or validate a Wayang Core plugin-package archive. Do not interpret successful artifact registration as proof of package structure or catalog-manifest consistency. See the [Core plugin package ingestion audit](../architecture/core-plugin-package-ingestion-audit.md).
