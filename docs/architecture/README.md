@@ -39,3 +39,8 @@ The current protobuf under contracts/proto remains a separately versioned schema
 ## Plugin catalog boundary
 
 The versioned plugin catalog is a metadata projection, not runtime inventory, artifact storage, deployment state, or executable extension loading. See [plugin catalog contract](plugin-catalog.md).
+
+
+## Core plugin package ingestion
+
+Console artifact intake currently verifies byte digests and publisher signatures but does not invoke the Core plugin-package archive validator. Read the [Core plugin package ingestion audit](core-plugin-package-ingestion-audit.md) before changing artifact intake, approval or distribution.

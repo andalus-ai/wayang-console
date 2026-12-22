@@ -43,3 +43,9 @@ These instructions apply to the entire andalus-ai/wayang-console repository.
 - Prefer immutable records/value types where appropriate; avoid Lombok unless already used.
 - Keep domain/application layers independent of Quarkus, HTTP, persistence and external identity APIs.
 - Never log bearer tokens, enrollment credentials, secret values or sensitive workflow payloads.
+
+
+## Core plugin package ingestion
+- Console artifact upload currently verifies artifact digest/signature but does not invoke the Wayang Core plugin-package archive validator.
+- Before changing plugin intake, approval or distribution, read `docs/architecture/core-plugin-package-ingestion-audit.md`.
+- Do not treat a registered/signed artifact as a structurally valid plugin package. Keep package parsing in a host-owned ingestion service and validate the exact staged artifact bytes.
