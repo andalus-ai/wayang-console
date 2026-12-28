@@ -70,3 +70,47 @@ See [Wayang Core architecture](https://github.com/andalus-ai/wayang-core/blob/ma
 The current Console-side field inventory and consumer-boundary findings are recorded in [management contract baseline](management-contract-baseline.md). Synthetic protobuf TextFormat examples for all five management RPC request/response pairs are under contracts/fixtures/management/v1.
 
 These are characterization inputs only. They are not binary serialization goldens and do not satisfy the M7 wire-compatibility acceptance gate until generated-message serialization, unknown-field tests, and actual runtime/Console adapter interoperability tests execute in CI.
+
+
+## Maven consumer readiness
+
+Core currently targets GitHub Packages at `https://maven.pkg.github.com/andalus-ai/wayang-core`. Its Maven artifacts are not yet published, and this Console backend does not currently declare a Core dependency. Keep that state explicit: do not add guessed artifact versions, SNAPSHOT dependencies, or a dependency on Wayang's application/runtime modules.
+
+After the Core owner publishes and announces a non-SNAPSHOT release, add only the specific Core modules required by a completed contract migration. Pin those dependencies to the same reviewed Core release and verify them from a clean Console checkout before marking this integration complete.
+
+For local or CI Maven resolution, configure a repository entry in the Console consumer POM (or a shared parent/profile when one is introduced):
+
+```xml
+<repositories>
+    <repository>
+        <id>wayang-core-github</id>
+        <url>https://maven.pkg.github.com/andalus-ai/wayang-core</url>
+    </repository>
+</repositories>
+```
+
+Configure matching credentials in the developer's Maven `settings.xml` or CI setup-java configuration. The server ID must match the repository ID:
+
+```xml
+<settings>
+    <servers>
+        <server>
+            <id>wayang-core-github</id>
+            <username>YOUR_GITHUB_USERNAME</username>
+            <password>YOUR_READ_PACKAGES_TOKEN</password>
+        </server>
+    </servers>
+</settings>
+```
+
+Use a GitHub personal access token (classic) with `read:packages` for local resolution, or grant the Console repository access to the package and use its workflow token where GitHub package permissions allow it. **Public package visibility does not remove Maven client authentication requirements for GitHub Packages.** Never commit tokens or credential-bearing settings files.
+
+Consumer acceptance is not met by a successful Core publication alone. It requires all of the following:
+
+1. A published, immutable Core release coordinate and confirmed package visibility/access.
+2. A reviewed mapping from the exact Core module/API to each Console contract being migrated.
+3. A clean Console build resolving the exact released artifacts from GitHub Packages.
+4. Contract tests for serialization, additive compatibility, unknown fields, and the actual Wayang runtime/Console adapter interoperability.
+5. A documented rollback/compatibility policy before removing any local DTO or protobuf source.
+
+Until those gates pass, the local Console DTOs and protobuf source remain authoritative and unchanged.
